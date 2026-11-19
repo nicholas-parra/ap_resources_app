@@ -1,4 +1,6 @@
 # ap_resources_app
+## Contributors
+- [@krvsler](https://github.com/krvsler)
 
 A new Flutter project.
 
