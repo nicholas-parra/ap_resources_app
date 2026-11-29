@@ -1,10 +1,11 @@
+import '../data/models/user.dart';
 import 'package:ap_resources_app/di/service_locator.dart';
-import 'package:ap_resources_app/features/login/view/home_screen.dart';
-import 'package:ap_resources_app/features/login/data/repository/auth_repository.dart';
+import 'package:ap_resources_app/view/home_screen.dart';
+import 'package:ap_resources_app/data/repository/auth_repository.dart';
 import 'package:flutter/material.dart';
 
 class SignInScreen extends StatelessWidget {
-  new({super.key});
+  SignInScreen({super.key});
 
   final AuthRepository _auth = getIt<AuthRepository>();
   final _emailController = TextEditingController();
@@ -44,7 +45,11 @@ class SignInScreen extends StatelessWidget {
                   ElevatedButton(
                     onPressed: () async {
                       FocusManager.instance.primaryFocus?.unfocus(); 
-                      final result = await _auth.signInWithEmail(_emailController.text, _passwordController.text);
+                      final result = await _auth.signIn(
+                        email: _emailController.text,
+                        password: _passwordController.text,
+                      ).then<User?>((user) => user, onError: (Object error) => null);
+                      if (!context.mounted) return;
                       if (result == null) {
                         final msg = "Failed to sign in";
                         final notification = SnackBar(content: Text(msg));
@@ -54,7 +59,7 @@ class SignInScreen extends StatelessWidget {
                         final notification = SnackBar(content: Text(msg));
                         ScaffoldMessenger.of(context).showSnackBar(notification);
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (context) => HomeScreen())
+                          MaterialPageRoute(builder: (context) => const HomeScreen())
                         );
                       }
                     },
@@ -63,7 +68,11 @@ class SignInScreen extends StatelessWidget {
                   ElevatedButton(
                     onPressed: () async {
                       FocusManager.instance.primaryFocus?.unfocus(); 
-                      final result = await _auth.createUserWithEmail(_emailController.text, _passwordController.text);
+                      final result = await _auth.register(
+                        email: _emailController.text,
+                        password: _passwordController.text,
+                      ).then<User?>((user) => user, onError: (Object error) => null);
+                      if (!context.mounted) return;
                       if (result == null) {
                         final msg = "Failed to create user";
                         final notification = SnackBar(content: Text(msg));
