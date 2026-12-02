@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 
-import 'biology_screen.dart';
+import 'ap_course_screen.dart';
 
 class CoursesScreen extends StatelessWidget {
   const CoursesScreen({super.key});
 
   static const _sampleCourses = [
-    'AP U.S. History',
-    'AP Computer Science A',
+    APCourse(
+      name: 'AP Biology',
+      units: [
+        CourseUnit(
+          label: 'Unit 1',
+          title: 'Chemistry of Life',
+          topics: ['Topic 1.1 \u00B7 Structure of Water and Hydrogen Bonding'],
+        ),
+      ],
+    ),
+    APCourse(name: 'AP U.S. History'),
+    APCourse(name: 'AP Computer Science A'),
   ];
 
   @override
@@ -22,20 +32,18 @@ class CoursesScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 8),
-          ListTile(
-            leading: const Icon(Icons.menu_book_outlined),
-            title: const Text('AP Biology'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const BiologyScreen()),
-              );
-            },
-          ),
           for (final course in _sampleCourses)
             ListTile(
               leading: const Icon(Icons.menu_book_outlined),
-              title: Text(course),
+              title: Text(course.name),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => APCourseScreen(course: course),
+                  ),
+                );
+              },
             ),
         ],
       ),
