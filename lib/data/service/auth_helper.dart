@@ -11,6 +11,10 @@ class AuthHelper {
     return _auth.currentUser;
   }
 
+  FirebaseAuth get instance {
+    return _auth;
+  }
+
   Future<User?> createUserWithEmail(String email, String password) async {
     try {
       final UserCredential credential =

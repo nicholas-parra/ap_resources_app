@@ -1,6 +1,5 @@
 import '../data/models/user.dart';
 import 'package:ap_resources_app/di/service_locator.dart';
-import 'package:ap_resources_app/view/home_screen.dart';
 import 'package:ap_resources_app/data/repository/auth_repository.dart';
 import 'package:flutter/material.dart';
 
@@ -58,9 +57,9 @@ class SignInScreen extends StatelessWidget {
                         final msg = "Signed in! UID: ${result.uid}";
                         final notification = SnackBar(content: Text(msg));
                         ScaffoldMessenger.of(context).showSnackBar(notification);
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (context) => const HomeScreen())
-                        );
+                        // Navigator.of(context).push(
+                        //   MaterialPageRoute(builder: (context) => const HomeScreen())
+                        // );
                       }
                     },
                     child: Text("Sign In")

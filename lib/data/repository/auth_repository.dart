@@ -1,10 +1,21 @@
 import 'dart:developer';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:flutter/material.dart';
 import '../service/auth_helper.dart';
 import '../models/user.dart';
 
-class AuthRepository {
+class AuthRepository extends ChangeNotifier {
   final _authService = AuthHelper();
+  firebase_auth.User? _user;
+  firebase_auth.User? get user => _user;
+
+  AuthRepository() {
+    // Listen to changes and notify the UI
+    _authService.instance.authStateChanges().listen((firebase_auth.User? user) {
+      _user = user;
+      notifyListeners();
+    });
+  }
 
   User _toUser(firebase_auth.User user) {
     if (user.email == null) {
