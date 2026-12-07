@@ -11,6 +11,10 @@ class AuthHelper {
     return _auth.currentUser;
   }
 
+  FirebaseAuth get instance {
+    return _auth;
+  }
+
   Future<User?> createUserWithEmail(String email, String password) async {
     try {
       final UserCredential credential =
@@ -37,6 +41,19 @@ class AuthHelper {
       log('Auth error: ${e.code} - ${e.message}');
       return null;
     }
+  }
+
+  Future<void> updateProfile(String displayName, String? photoUrl) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('No signed-in user');
+    }
+
+    // Apply updates
+    await user.updateDisplayName(displayName);
+
+    // Force reload to get fresh data
+    await user.reload();
   }
 
   Future<void> logOut() async {

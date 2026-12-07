@@ -1,16 +1,30 @@
 import 'dart:developer';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:flutter/material.dart';
 import '../service/auth_helper.dart';
 import '../models/user.dart';
 
-class AuthRepository {
+class AuthRepository extends ChangeNotifier {
   final _authService = AuthHelper();
+  firebase_auth.User? _user;
+  firebase_auth.User? get user => _user;
+
+  AuthRepository() {
+    // Listen to changes and notify the UI
+    _authService.instance.authStateChanges().listen((firebase_auth.User? user) {
+      _user = user;
+      notifyListeners();
+    });
+  }
 
   User _toUser(firebase_auth.User user) {
     if (user.email == null) {
       throw ArgumentError("User does not have email");
     }
-    return User(uid: user.uid, email: user.email!);
+    if (user.displayName == null) {
+      throw ArgumentError("User does not have display name");
+    }
+    return User(uid: user.uid, email: user.email!, username: user.displayName!);
   }
 
   User get currentUser {
@@ -21,17 +35,40 @@ class AuthRepository {
     return _toUser(user);
   }
 
-  Future<User> register({
-    required String email, required String password
+  Future<bool> updateProfile({
+    required String displayName, String? photoUrl
   }) async {
-    final firebase_auth.User? user = 
-      await _authService.createUserWithEmail(email, password);
+    try {
+      await _authService.updateProfile(displayName, photoUrl);
+      return true;
+    } on StateError catch (e) {
+      log('Profile update error: ${e.message}');
+      return false;
+    }
+  }
+
+  Future<User> register({
+    required String username, required String email, required String password
+  }) async {
+    final firebase_auth.User? user = await _authService.createUserWithEmail(email, password);
 
     if (user == null) {
       throw StateError('Account creation did not return a user.');
     }
+
+    final profileUpdateResult = await updateProfile(displayName: username, photoUrl: null);
+
+    if (profileUpdateResult == false) {
+      throw StateError('Issue with profile update');
+    }
       
-    return _toUser(user);
+    final updatedUser = await _authService.getUser();
+
+    if (updatedUser == null) {
+      throw StateError('Updated user somehow does not exist.');
+    }
+
+    return _toUser(updatedUser);
   }
 
   Future<User> signIn({
