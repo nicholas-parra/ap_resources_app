@@ -43,6 +43,19 @@ class AuthHelper {
     }
   }
 
+  Future<void> updateProfile(String displayName, String? photoUrl) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('No signed-in user');
+    }
+
+    // Apply updates
+    await user.updateDisplayName(displayName);
+
+    // Force reload to get fresh data
+    await user.reload();
+  }
+
   Future<void> logOut() async {
     await _auth.signOut(); 
   }
