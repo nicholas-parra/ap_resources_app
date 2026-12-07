@@ -14,7 +14,7 @@ class RecordRepository {
       'createdAt': timestamp,
     };
     final recordId = await _dbService.addRecord(uid, record);
-    return Record(id: recordId, message: msg, createdAt: timestamp);
+    return Record(id: recordId, message: msg, createdAt: null);
   }
 
   Future<List<Record>> retrieveRecords({required String uid}) async {
@@ -29,7 +29,7 @@ class RecordRepository {
     return records;
   }
 
-  void updateRecord({
+  Future<void> updateRecord({
     required String uid, required String msgId, required String newMsg
   }) async {
     await _dbService.updateRecord(uid, msgId, newMsg);
@@ -42,6 +42,6 @@ class RecordRepository {
   Future<void> deleteRecord({
     required String uid, required String msgId
   }) async {
-    await _dbService.deleteRecords(uid);
+    await _dbService.deleteRecord(uid, msgId);
   }
 }
