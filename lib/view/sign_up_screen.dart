@@ -16,6 +16,7 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   final AuthRepository _auth = getIt<AuthRepository>();
   final _formKey = GlobalKey<FormState>();
+  final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
@@ -24,10 +25,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   void dispose() {
+    _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
+  }
+
+  String? _validateUsername(String? value) {
+    if (value == null || value.trim().isEmpty) return 'Enter a username';
+    return null;
   }
 
   String? _validateEmail(String? value) {
@@ -55,6 +62,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     setState(() => _loading = true);
     try {
       final user = await _auth.register(
+        username: _usernameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
@@ -64,10 +72,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
       );
       // TODO: navigate to the home screen once the team agrees on routing.
       Navigator.of(context).pop();
-    } catch (_) {
+    } on StateError catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not create account')),
+        SnackBar(content: Text('Could not create account: ${e.message}')),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -88,6 +96,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
           child: Column(
             children: [
               const SizedBox(height: 24),
+              TextFormField(
+                controller: _usernameController,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: 'Username',
+                ),
+                validator: _validateUsername,
+              ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
