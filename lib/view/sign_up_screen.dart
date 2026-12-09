@@ -1,5 +1,5 @@
 import 'package:ap_resources_app/di/service_locator.dart';
-import 'package:ap_resources_app/data/repository/auth_repository.dart';
+import 'package:ap_resources_app/providers/user_provider.dart';
 import 'package:flutter/material.dart';
 
 // SCRUM-43 / UC1: sign-up screen.
@@ -14,7 +14,6 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  final AuthRepository _auth = getIt<AuthRepository>();
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -57,29 +56,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _submit() async {
+    final userProvider = getIt<UserProvider>();
+
     FocusManager.instance.primaryFocus?.unfocus();
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
-    try {
-      final user = await _auth.register(
-        username: _usernameController.text.trim(),
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      );
+
+    final result = await userProvider.register(
+      username: _usernameController.text.trim(),
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+
+    if (result) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Account created for ${user.email}')),
+        SnackBar(content: Text('Account created for ${userProvider.user!.email}')),
       );
       // TODO: navigate to the home screen once the team agrees on routing.
       Navigator.of(context).pop();
-    } on StateError catch (e) {
+    } else {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not create account: ${e.message}')),
+        SnackBar(content: Text('Could not create account: ${userProvider.errorMessage}')),
       );
-    } finally {
-      if (mounted) setState(() => _loading = false);
     }
+    if (mounted) setState(() => _loading = false);
   }
 
   @override

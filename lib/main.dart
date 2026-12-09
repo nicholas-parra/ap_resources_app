@@ -1,8 +1,9 @@
+import 'package:ap_resources_app/providers/user_provider.dart';
 import 'package:ap_resources_app/view/home_screen.dart';
 import 'package:ap_resources_app/view/sign_in_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'di/service_locator.dart';
@@ -13,15 +14,15 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   setupLocator();
   runApp(
-    // ChangeNotifierProvider(
-    //   create: (_) => getIt<AuthRepository>(),
-    //   child: 
-    MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-      home: AuthGate(),
+    ChangeNotifierProvider(
+      create: (_) => getIt<UserProvider>(),
+      child: 
+      MaterialApp(
+        title: 'Flutter Demo',
+        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+        home: AuthGate(),
+      ),
     ),
-    // ),
   );
 }
 
@@ -30,11 +31,13 @@ class AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<User?>(
-      initialData: FirebaseAuth.instance.currentUser,
-      stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
+    return Consumer<UserProvider>(
+      builder: (context, provider, snapshot) {
+        if (provider.isInitializing) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        } else if (!provider.isSignedIn) {
           return SignInScreen();
         }
         return HomeScreen();

@@ -1,103 +1,85 @@
-import 'dart:developer';
+import 'package:ap_resources_app/data/repository/record_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
-import 'package:flutter/material.dart';
 import '../service/auth_helper.dart';
 import '../models/user.dart';
 
-class AuthRepository extends ChangeNotifier {
-  final _authService = AuthHelper();
-  firebase_auth.User? _user;
-  firebase_auth.User? get user => _user;
+class AuthRepository {
+  AuthRepository(this._authService, this._dbRepo);
+  
+  final AuthHelper _authService;
+  final RecordRepository _dbRepo;
 
-  AuthRepository() {
-    // Listen to changes and notify the UI
-    _authService.instance.authStateChanges().listen((firebase_auth.User? user) {
-      _user = user;
-      notifyListeners();
-    });
-  }
+  Stream<User?> get userChanges => 
+    _authService.instance.userChanges().map(_toUser);
 
-  User _toUser(firebase_auth.User user) {
-    if (user.email == null) {
+  User? _toUser(firebase_auth.User? firebaseUser) {
+    if (firebaseUser == null) return null;
+    if (firebaseUser.email == null) {
       throw ArgumentError("User does not have email");
     }
-    if (user.displayName == null) {
+    if (firebaseUser.displayName == null) {
       throw ArgumentError("User does not have display name");
     }
-    return User(uid: user.uid, email: user.email!, username: user.displayName!);
+    return User(
+      uid: firebaseUser.uid, 
+      email: firebaseUser.email!, 
+      username: firebaseUser.displayName!,
+      avatarUrl: firebaseUser.photoURL
+    );
   }
 
-  User get currentUser {
-    final firebase_auth.User? user = _authService.getUser();
-    if (user == null) {
-      throw StateError("User not logged in");
-    }
-    return _toUser(user);
-  }
+  User? get currentUser => _toUser(_authService.getUser());
 
-  Future<bool> updateProfile({
+
+  Future<void> updateProfile({
     required String displayName, String? photoUrl
   }) async {
-    try {
-      await _authService.updateProfile(displayName, photoUrl);
-      return true;
-    } on StateError catch (e) {
-      log('Profile update error: ${e.message}');
-      return false;
-    }
+    await _authService.updateProfile(displayName, photoUrl);
   }
 
   Future<User> register({
     required String username, required String email, required String password
   }) async {
-    final firebase_auth.User? user = await _authService.createUserWithEmail(email, password);
+    final firebaseUser = await _authService.createUserWithEmail(email, password);
 
-    if (user == null) {
+    if (firebaseUser == null) {
       throw StateError('Account creation did not return a user.');
     }
 
-    final profileUpdateResult = await updateProfile(displayName: username, photoUrl: null);
-
-    if (profileUpdateResult == false) {
-      throw StateError('Issue with profile update');
-    }
+    await updateProfile(displayName: username, photoUrl: null);
       
-    final updatedUser = await _authService.getUser();
+    final updatedUser = _authService.getUser();
 
     if (updatedUser == null) {
       throw StateError('Updated user somehow does not exist.');
     }
 
-    return _toUser(updatedUser);
+    return _toUser(updatedUser)!;
   }
 
   Future<User> signIn({
     required String email, required String password
   }) async {
-    final user = await _authService.signInWithEmail(email, password);
+    final firebaseUser = await _authService.signInWithEmail(email, password);
 
-    if (user == null) {
+    if (firebaseUser == null) {
       throw StateError('Account creation did not return a user.');
     }
       
-    return _toUser(user);
+    return _toUser(firebaseUser)!;
   }
 
   Future<void> logOut() => _authService.logOut();
 
-  Future<bool> deleteUser({required String password}) async {
-    final email = currentUser.email;
+  Future<void> reauthenticateUser({required String password}) async {
+    await _authService.reauthenticateWithEmailAndPassword(
+      password: password,
+    );
+  }
 
-    try {
-      await _authService.reauthenticateWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      await _authService.deleteCurrentUser();
-      return true;
-    } on firebase_auth.FirebaseAuthException catch (e) {
-      log('Reauth error: ${e.code} - ${e.message}');
-      return false;
-    }
+  Future<void> deleteUser({required String password}) async {
+    await reauthenticateUser(password: password);
+    await _dbRepo.deleteRecords(uid: _authService.getUser()!.uid);
+    await _authService.deleteCurrentUser();
   }
 }
