@@ -31,6 +31,7 @@ class UserProvider extends ChangeNotifier {
   List<Course> get courses => _courses;
 
   bool _isInitializing = true;
+  bool get isInitializing => _isInitializing;
   bool _isWorking = false;
   bool get isLoading => _isInitializing || _isWorking;
 

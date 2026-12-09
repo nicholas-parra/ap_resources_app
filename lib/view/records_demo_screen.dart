@@ -1,6 +1,8 @@
+import 'package:ap_resources_app/providers/user_provider.dart';
+import 'package:provider/provider.dart';
+
 import '../data/models/record.dart';
 import 'package:ap_resources_app/di/service_locator.dart';
-import 'package:ap_resources_app/data/repository/auth_repository.dart';
 import 'package:ap_resources_app/data/repository/record_repository.dart';
 import 'package:flutter/material.dart';
 
@@ -12,7 +14,6 @@ class RecordsDemoScreen extends StatefulWidget {
 }
 
 class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
-  final AuthRepository _auth = getIt<AuthRepository>();
   final RecordRepository _db = getIt<RecordRepository>();
   final _messageController = TextEditingController();
   final _editController = TextEditingController();
@@ -49,6 +50,8 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final userProvider = context.watch<UserProvider>();
+    final user = userProvider.user;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -72,7 +75,7 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                       String msg = "Logging out";
                       final notification = SnackBar(content: Text(msg));
                       ScaffoldMessenger.of(context).showSnackBar(notification);
-                      await _auth.logOut();
+                      await userProvider.logOut();
                       if (!context.mounted) return;
                       Navigator.of(context).popUntil((route) => route.isFirst);
                     },
@@ -83,7 +86,7 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                       FocusManager.instance.primaryFocus?.unfocus();
                       final password = await _promptForPassword(context);
                       if (password == null) return;
-                      final result = await _auth.deleteUser(password: password);
+                      final result = await userProvider.deleteUser(password: password);
                       if (!context.mounted) return;
                       if (result) {
                         String msg = "User Deleted";
@@ -109,15 +112,15 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                 )
               ),
               ElevatedButton(
-                onPressed: isEditing ? null : () async {
+                onPressed: user == null || isEditing ? null : () async {
                   FocusManager.instance.primaryFocus?.unfocus();
                   await _db.addRecord(
-                    uid: _auth.currentUser.uid, msg: _messageController.text
+                    uid: user.uid, msg: _messageController.text
                   );
                   String msg = "Added record to database";
                   final notification = SnackBar(content: Text(msg));
                   ScaffoldMessenger.of(context).showSnackBar(notification);
-                  final newRecords = await _db.retrieveRecords(uid: _auth.currentUser.uid);
+                  final newRecords = await _db.retrieveRecords(uid: user.uid);
                   setState(() {
                     records = newRecords;
                   });
@@ -125,11 +128,11 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                 child: Text("Add Record")
               ),
               ElevatedButton(
-                onPressed: isEditing ? null : () async {
+                onPressed: user == null || isEditing ? null : () async {
                   String msg = "Retrieving records from database";
                   final notification = SnackBar(content: Text(msg));
                   ScaffoldMessenger.of(context).showSnackBar(notification);
-                  final newRecords = await _db.retrieveRecords(uid: _auth.currentUser.uid);
+                  final newRecords = await _db.retrieveRecords(uid: user.uid);
                   setState(() {
                     records = newRecords;
                   });
@@ -137,11 +140,11 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                 child: Text("Load Records")
               ),
               ElevatedButton(
-                onPressed: isEditing || records.isEmpty ? null : () async {
+                onPressed: user == null || isEditing || records.isEmpty ? null : () async {
                   String msg = "Deleting records from database";
                   final notification = SnackBar(content: Text(msg));
                   ScaffoldMessenger.of(context).showSnackBar(notification);
-                  await _db.deleteRecords(uid: _auth.currentUser.uid);
+                  await _db.deleteRecords(uid: user.uid);
                   setState(() {
                     records = [];
                   });
@@ -164,12 +167,12 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                 mainAxisAlignment: .center,
                 children: [
                   ElevatedButton(
-                    onPressed: () async {
+                    onPressed: user == null ? null : () async {
                       String msg = "Updating records in database";
                       final notification = SnackBar(content: Text(msg));
                       ScaffoldMessenger.of(context).showSnackBar(notification);
-                      await _db.updateRecord(uid: _auth.currentUser.uid, msgId: editId, newMsg: _editController.text);
-                      final newRecords = await _db.retrieveRecords(uid: _auth.currentUser.uid);
+                      await _db.updateRecord(uid: user.uid, msgId: editId, newMsg: _editController.text);
+                      final newRecords = await _db.retrieveRecords(uid: user.uid);
                       setState(() {
                         records = newRecords;
                       });
@@ -177,12 +180,12 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                     child: Text("Update")
                   ),
                   ElevatedButton(
-                    onPressed: () async {
+                    onPressed: user == null ? null : () async {
                       String msg = "Deleting record";
                       final notification = SnackBar(content: Text(msg));
                       ScaffoldMessenger.of(context).showSnackBar(notification);
-                      await _db.deleteRecord(uid: _auth.currentUser.uid, msgId: editId);
-                      final newRecords = await _db.retrieveRecords(uid: _auth.currentUser.uid);
+                      await _db.deleteRecord(uid: user.uid, msgId: editId);
+                      final newRecords = await _db.retrieveRecords(uid: user.uid);
                       setState(() {
                         records = newRecords;
                         isEditing = false;
@@ -201,42 +204,53 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
               Text("Records",
                 style: TextStyle(fontWeight: .bold, fontSize: 24)
               ),
-              Expanded(child:
-                records.isEmpty ? Text("No records loaded to display")
-                : ListView.builder(
-                  itemCount: records.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    final record = records[index];
-                    if (!isEditing) {
-                      return Card(child:
-                        Text('UID ${_auth.currentUser.uid}\nMessage: ${record.message}')
-                      );
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    if (user == null) {
+                      return Text("");
+                    // } else if (RecordProvider.isLoading) {
+                    //   return CircularProgressIndicator();
+                    } else if (records.isEmpty) {
+                      return Text("No records to display");
                     } else {
-                      return Row(children: [
-                        Expanded(child:
-                        Card(child:
-                          Text(
-                            'UID ${_auth.currentUser.uid}\nMessage: ${record.message}',
-                            )
-                        ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () => setState(() => editId = record.id),
-                          child: Row(
-                            spacing: 20,
-                            children: [
-                              Icon(editId != record.id
-                                ? Icons.edit_off
-                                : Icons.edit
+                      return ListView.builder(
+                        itemCount: records.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final record = records[index];
+                          if (!isEditing) {
+                            return Card(child:
+                              Text('UID ${user.uid}\nMessage: ${record.message}')
+                            );
+                          } else {
+                            return Row(children: [
+                              Expanded(child:
+                              Card(child:
+                                Text(
+                                  'UID ${user.uid}\nMessage: ${record.message}',
+                                  )
                               ),
-                              Icon(editId != record.id
-                                ? Icons.remove_circle_outline_outlined
-                                : Icons.remove_circle
-                              )
-                            ]
-                          )
-                        ),
-                      ]);
+                              ),
+                              ElevatedButton(
+                                onPressed: () => setState(() => editId = record.id),
+                                child: Row(
+                                  spacing: 20,
+                                  children: [
+                                    Icon(editId != record.id
+                                      ? Icons.edit_off
+                                      : Icons.edit
+                                    ),
+                                    Icon(editId != record.id
+                                      ? Icons.remove_circle_outline_outlined
+                                      : Icons.remove_circle
+                                    )
+                                  ]
+                                )
+                              ),
+                            ]);
+                          }
+                        }
+                      );
                     }
                   }
                 )
