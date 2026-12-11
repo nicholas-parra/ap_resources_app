@@ -1,5 +1,5 @@
 class User {
-  const User({
+  User({
     required this.uid, // PK
     required this.email, // alternative for PK
     required this.username,
