@@ -35,10 +35,36 @@ class FirestoreService {
   }
 
   // READ (multiple documents)
-  // TODO: add optional query for sort/filter
-  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
-      getDocuments({ required String collectionPath }) async {
-    final snapshot = await _db.collection(collectionPath).get();
+  // EXAMPLES:
+
+  // Get 10 most recent documents from demoRecords/{uid}/records
+  // await _dbService.retrieveDocuments(
+  //   colletionPath: 'demoRecords/$uid/records',
+  //   queryBuilder: (query) => query
+  //       .orderBy('createdAt', descending: true)
+  //       .limit(10),
+  // );
+
+  // Get *video* resources from courses/{courseId}/units/{unitId}/resources
+  // await _dbService.retrieveDocuments(
+  //   'courses/$courseId/units/$unitId/resources',
+  //   queryBuilder: (query) => query
+  //       .where('type', isEqualTo: 'video')
+  //       .orderBy('createdAt', descending: true),
+  // );
+  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> getDocuments({ 
+    required String collectionPath,
+    Query<Map<String, dynamic>> Function(
+      Query<Map<String, dynamic>>
+    )? queryBuilder
+  }) async {
+    Query<Map<String, dynamic>> query = _db.collection(collectionPath);
+
+    if (queryBuilder != null) {
+      query = queryBuilder(query);
+    }
+    
+    final snapshot = await query.get();
     return snapshot.docs;
   }
 
