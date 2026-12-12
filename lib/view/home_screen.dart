@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'courses_screen.dart';
 import 'records_demo_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -22,6 +23,15 @@ class HomeScreen extends StatelessWidget {
               );
             },
             child: const Text('Courses'),
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+              );
+            },
+            child: const Text('Settings'),
           ),
           TextButton(
             onPressed: () {
