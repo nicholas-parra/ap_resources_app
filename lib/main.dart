@@ -1,4 +1,4 @@
-import 'package:ap_resources_app/providers/user_provider.dart';
+import 'package:ap_resources_app/providers/student_provider.dart';
 import 'package:ap_resources_app/view/home_screen.dart';
 import 'package:ap_resources_app/view/sign_in_screen.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +15,7 @@ void main() async {
   setupLocator();
   runApp(
     ChangeNotifierProvider(
-      create: (_) => getIt<UserProvider>(),
+      create: (_) => getIt<StudentProvider>(),
       child: 
       MaterialApp(
         title: 'Flutter Demo',
@@ -31,7 +31,7 @@ class AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<UserProvider>(
+    return Consumer<StudentProvider>(
       builder: (context, provider, snapshot) {
         if (provider.isInitializing) {
           return const Scaffold(
