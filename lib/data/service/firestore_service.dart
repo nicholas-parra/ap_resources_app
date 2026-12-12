@@ -1,0 +1,86 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+// Single service for CRUD operations, LISTEN, QUERY
+class FirestoreService {
+  FirestoreService(this._db);
+
+  final FirebaseFirestore _db;
+
+  // CREATE (auto-generated ID)
+  Future<String> addDocument({
+    required String collectionPath,
+    required Map<String, dynamic> data,
+  }) async {
+    final ref = await _db.collection(collectionPath).add(data);
+    return ref.id;
+  }
+
+  // CREATE / REPLACE (specified ID)
+  Future<void> setDocument({
+    required String documentPath,
+    required Map<String, dynamic> data,
+    bool merge = false,
+  }) async {
+    await _db.doc(documentPath).set(
+      data,
+      SetOptions(merge: merge),
+    );
+  }
+
+  // READ (single document)
+  Future<DocumentSnapshot<Map<String, dynamic>>> getDocument({
+    required String documentPath,
+  }) {
+    return _db.doc(documentPath).get();
+  }
+
+  // READ (multiple documents)
+  // TODO: add optional query for sort/filter
+  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
+      getDocuments({ required String collectionPath }) async {
+    final snapshot = await _db.collection(collectionPath).get();
+    return snapshot.docs;
+  }
+
+  // UPDATE
+  Future<void> updateDocument({
+    required String documentPath,
+    required Map<String, dynamic> data,
+  }) {
+    return _db.doc(documentPath).update(data);
+  }
+
+  // DELETE (single)
+  Future<void> deleteDocument({ required String documentPath }) {
+    return _db.doc(documentPath).delete();
+  }
+
+  // DELETE (multiple)
+  Future<void> deleteDocuments({ required String collectionPath }) async {
+    final snapshot = await _db.collection(collectionPath).get();
+
+    for (final doc in snapshot.docs) {
+      await doc.reference.delete();
+    }
+  }
+
+  // LISTEN (real-time updates)
+  Stream<DocumentSnapshot<Map<String, dynamic>>> watchDocument({
+    required String documentPath,
+  }) {
+    return _db.doc(documentPath).snapshots();
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> watchCollection({
+    required String collectionPath,
+  }) {
+    return _db.collection(collectionPath).snapshots();
+  }
+
+  // QUERY
+  CollectionReference<Map<String, dynamic>> collection({
+    required String collectionPath,
+  }) {
+    return _db.collection(collectionPath);
+  }
+}
