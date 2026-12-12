@@ -10,6 +10,7 @@ class StudentRepository {
 
   final AuthRepository _authRepo;
   final FirestoreService _firestoreService;
+  static const _collectionPath = "students";
 
   String _requireUid() {
     final uid = _authRepo.currentUid;
@@ -27,7 +28,7 @@ class StudentRepository {
         return Stream<Student?>.value(null);
       }
 
-      return _firestoreService.watchDocument(collectionPath: "students", id: uid).map(
+      return _firestoreService.watchDocument(collectionPath: _collectionPath, id: uid).map(
         (snapshot) {
           final data = snapshot.data();
           if (data == null) return null;
@@ -40,7 +41,7 @@ class StudentRepository {
 
   Future<Student?> retrieveStudent() async {
     final uid = _requireUid();
-    final snapshot = await _firestoreService.getDocument(collectionPath: 'students', id: uid);
+    final snapshot = await _firestoreService.getDocument(collectionPath: _collectionPath, id: uid);
     final data = snapshot.data();
 
     if (data == null) return null;
@@ -68,7 +69,7 @@ class StudentRepository {
     if (data.isEmpty) return;
 
     await _firestoreService.updateDocument(
-      collectionPath: "students", 
+      collectionPath: _collectionPath, 
       id: uid,
       data: data
     );
@@ -92,7 +93,7 @@ class StudentRepository {
     );
 
     await _firestoreService.setDocument(
-      collectionPath: "students", 
+      collectionPath: _collectionPath, 
       id: uid, 
       data: student.toMap()
     );

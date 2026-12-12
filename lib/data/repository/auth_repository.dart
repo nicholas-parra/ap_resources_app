@@ -1,11 +1,11 @@
 import 'package:ap_resources_app/data/repository/record_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
-import '../service/auth_helper.dart';
+import '../service/auth_service.dart';
 
 class AuthRepository {
   AuthRepository(this._authService, this._dbRepo);
   
-  final AuthHelper _authService;
+  final AuthService _authService;
   final RecordRepository _dbRepo;
 
   Stream<String?> get uidChanges =>
