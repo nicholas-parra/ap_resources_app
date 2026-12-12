@@ -2,7 +2,9 @@ import 'dart:developer';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthHelper {
-  final _auth = FirebaseAuth.instance;
+  AuthHelper(this._auth);
+
+  final FirebaseAuth _auth;
 
   User? getUser() {
     return _auth.currentUser;
