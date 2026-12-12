@@ -48,6 +48,7 @@ class StudentProvider extends ChangeNotifier {
   // Authenticated and "Loaded" are separate states
   bool get hasStudent => _student != null;
 
+  // TODO: Separate into operationError and streamError
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
@@ -102,6 +103,8 @@ class StudentProvider extends ChangeNotifier {
   }
 
   Future<bool> _execute(Future<void> Function() operation) async {
+    if (_isWorking) return false;
+
     _isWorking = true;
     _errorMessage = null;
     notifyListeners();
