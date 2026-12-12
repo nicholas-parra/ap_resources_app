@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:ap_resources_app/data/models/user.dart';
 import 'package:ap_resources_app/data/models/user_settings.dart';
 import 'package:ap_resources_app/data/repository/auth_repository.dart';
 import 'package:ap_resources_app/data/repository/settings_repository.dart';
@@ -10,8 +9,8 @@ import 'package:flutter/material.dart';
 
 class SettingsProvider extends ChangeNotifier {
   SettingsProvider(this._settingsRepo, this._authRepo) {
-    _subscription = _authRepo.userChanges.listen(
-      (User? user) => _onUserChanged(user?.uid),
+    _subscription = _authRepo.uidChanges.listen(
+      (String? uid) => _onUserChanged(uid),
       // Auth errors are already reported by UserProvider
       onError: (Object error) {},
     );
@@ -19,7 +18,7 @@ class SettingsProvider extends ChangeNotifier {
 
   final SettingsRepository _settingsRepo;
   final AuthRepository _authRepo;
-  late final StreamSubscription<User?> _subscription;
+  late final StreamSubscription<String?> _subscription;
 
   String? _uid;
 

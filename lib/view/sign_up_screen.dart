@@ -1,5 +1,5 @@
 import 'package:ap_resources_app/di/service_locator.dart';
-import 'package:ap_resources_app/providers/user_provider.dart';
+import 'package:ap_resources_app/providers/student_provider.dart';
 import 'package:flutter/material.dart';
 
 // SCRUM-43 / UC1: sign-up screen.
@@ -56,13 +56,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _submit() async {
-    final userProvider = getIt<UserProvider>();
+    final studentProvider = getIt<StudentProvider>();
 
     FocusManager.instance.primaryFocus?.unfocus();
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
 
-    final result = await userProvider.register(
+    final result = await studentProvider.register(
       username: _usernameController.text.trim(),
       email: _emailController.text.trim(),
       password: _passwordController.text,
@@ -71,14 +71,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (result) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Account created for ${userProvider.user!.email}')),
+        SnackBar(content: Text('Account created for ${studentProvider.student!.email}')),
       );
       // TODO: navigate to the home screen once the team agrees on routing.
       Navigator.of(context).pop();
     } else {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not create account: ${userProvider.errorMessage}')),
+        SnackBar(content: Text('Could not create account: ${studentProvider.errorMessage}')),
       );
     }
     if (mounted) setState(() => _loading = false);

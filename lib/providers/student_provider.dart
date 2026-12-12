@@ -1,42 +1,54 @@
 import 'dart:async';
 
 import 'package:ap_resources_app/data/models/course.dart';
-import 'package:ap_resources_app/data/models/user.dart';
+import 'package:ap_resources_app/data/models/student.dart';
 import 'package:ap_resources_app/data/repository/auth_repository.dart';
+import 'package:ap_resources_app/data/repository/student_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
 
-class UserProvider extends ChangeNotifier {
-  UserProvider(this._authRepo) {
-    _subscription = _authRepo.userChanges.listen( 
-      (User? user) {
-        _user = user;
+class StudentProvider extends ChangeNotifier {
+  StudentProvider(this._authRepo, this._studentRepo) {
+    _subscription = _studentRepo.studentChanges.listen(
+      (Student? student) {
+        _student = student;
         _isInitializing = false;
+        _errorMessage = null;
         notifyListeners();
       },
       onError: (Object error) {
+        _student = null;
         _isInitializing = false;
         _errorMessage = error.toString();
         notifyListeners();
-      }
+      },
     );
   }
 
   final AuthRepository _authRepo;
-  late final StreamSubscription<User?> _subscription; 
+  final StudentRepository _studentRepo;
 
-  User? _user;
-  User? get user => _user;
+  late final StreamSubscription<Student?> _subscription; 
+
+  Student? _student;
+  Student? get student => _student;
+
   List<Course> _courses = [];
   List<Course> get courses => _courses;
 
   bool _isInitializing = true;
   bool get isInitializing => _isInitializing;
+
   bool _isWorking = false;
   bool get isLoading => _isInitializing || _isWorking;
 
-  bool get isSignedIn => _user != null;
+  bool get isSignedIn => _authRepo.currentUser != null;
+  // Handles case where user creates account for authentication/registration 
+  //  but user document isn't created by StudentService yet
+  // Authenticated and "Loaded" are separate states
+  bool get hasStudent => _student != null;
 
+  // TODO: Separate into operationError and streamError
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
@@ -46,7 +58,7 @@ class UserProvider extends ChangeNotifier {
     required String password,
   }) async {
     return _execute(() async {
-      _user = await _authRepo.register(
+      await _studentRepo.registerStudent(
         username: username,
         email: email,
         password: password,
@@ -59,7 +71,7 @@ class UserProvider extends ChangeNotifier {
     required String password,
   }) async {
     return _execute(() async {
-      _user = await _authRepo.signIn(
+      await _authRepo.signIn(
         email: email,
         password: password,
       );
@@ -67,13 +79,13 @@ class UserProvider extends ChangeNotifier {
   }
 
   Future<bool> updateProfile({
-    required String displayName,
-    String? photoUrl,
+    required String username,
+    String? bio,
   }) async {
     return _execute(() async {
-      await _authRepo.updateProfile(
-        displayName: displayName,
-        photoUrl: photoUrl,
+      await _studentRepo.updateProfile(
+        username: username,
+        bio: bio,
       );
     });
   }
@@ -81,18 +93,18 @@ class UserProvider extends ChangeNotifier {
   Future<bool> logOut() async {
     return _execute(() async {
       await _authRepo.logOut();
-      _user = null;
     });
   }
 
   Future<bool> deleteUser({required String password}) async {
     return _execute(() async {
       await _authRepo.deleteUser(password: password);
-      _user = null;
     });
   }
 
   Future<bool> _execute(Future<void> Function() operation) async {
+    if (_isWorking) return false;
+
     _isWorking = true;
     _errorMessage = null;
     notifyListeners();

@@ -1,8 +1,9 @@
-import 'dart:developer';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class AuthHelper {
-  final _auth = FirebaseAuth.instance;
+class AuthService {
+  AuthService(this._auth);
+
+  final FirebaseAuth _auth;
 
   User? getUser() {
     return _auth.currentUser;
@@ -13,31 +14,21 @@ class AuthHelper {
   }
 
   Future<User?> createUserWithEmail(String email, String password) async {
-    try {
-      final UserCredential credential =
-        await _auth.createUserWithEmailAndPassword(
-          email: email, 
-          password: password
-        );
-      return credential.user;
-    } on FirebaseAuthException catch (e) {
-      log('Auth error: ${e.code} - ${e.message}');
-      return null;
-    }
+    final UserCredential credential =
+      await _auth.createUserWithEmailAndPassword(
+        email: email, 
+        password: password
+      );
+    return credential.user;
   }
 
   Future<User?> signInWithEmail(String email, String password) async {
-    try {
-      final UserCredential credential =
-        await _auth.signInWithEmailAndPassword(
-          email: email,
-          password: password,
-        );
-      return credential.user;
-    } on FirebaseAuthException catch (e) {
-      log('Auth error: ${e.code} - ${e.message}');
-      return null;
-    }
+    final UserCredential credential =
+      await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+    return credential.user;
   }
 
   Future<void> updateProfile(String displayName, String? photoUrl) async {

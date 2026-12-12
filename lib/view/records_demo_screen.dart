@@ -1,4 +1,4 @@
-import 'package:ap_resources_app/providers/user_provider.dart';
+import 'package:ap_resources_app/providers/student_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../data/models/record.dart';
@@ -50,8 +50,8 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = context.watch<UserProvider>();
-    final user = userProvider.user;
+    final studentProvider = context.watch<StudentProvider>();
+    final student = studentProvider.student;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -75,7 +75,7 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                       String msg = "Logging out";
                       final notification = SnackBar(content: Text(msg));
                       ScaffoldMessenger.of(context).showSnackBar(notification);
-                      await userProvider.logOut();
+                      await studentProvider.logOut();
                       if (!context.mounted) return;
                       Navigator.of(context).popUntil((route) => route.isFirst);
                     },
@@ -86,7 +86,7 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                       FocusManager.instance.primaryFocus?.unfocus();
                       final password = await _promptForPassword(context);
                       if (password == null) return;
-                      final result = await userProvider.deleteUser(password: password);
+                      final result = await studentProvider.deleteUser(password: password);
                       if (!context.mounted) return;
                       if (result) {
                         String msg = "User Deleted";
@@ -112,15 +112,15 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                 )
               ),
               ElevatedButton(
-                onPressed: user == null || isEditing ? null : () async {
+                onPressed: student == null || isEditing ? null : () async {
                   FocusManager.instance.primaryFocus?.unfocus();
                   await _db.addRecord(
-                    uid: user.uid, msg: _messageController.text
+                    uid: student.uid, msg: _messageController.text
                   );
                   String msg = "Added record to database";
                   final notification = SnackBar(content: Text(msg));
                   ScaffoldMessenger.of(context).showSnackBar(notification);
-                  final newRecords = await _db.retrieveRecords(uid: user.uid);
+                  final newRecords = await _db.retrieveRecords(uid: student.uid);
                   setState(() {
                     records = newRecords;
                   });
@@ -128,11 +128,11 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                 child: Text("Add Record")
               ),
               ElevatedButton(
-                onPressed: user == null || isEditing ? null : () async {
+                onPressed: student == null || isEditing ? null : () async {
                   String msg = "Retrieving records from database";
                   final notification = SnackBar(content: Text(msg));
                   ScaffoldMessenger.of(context).showSnackBar(notification);
-                  final newRecords = await _db.retrieveRecords(uid: user.uid);
+                  final newRecords = await _db.retrieveRecords(uid: student.uid);
                   setState(() {
                     records = newRecords;
                   });
@@ -140,11 +140,11 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                 child: Text("Load Records")
               ),
               ElevatedButton(
-                onPressed: user == null || isEditing || records.isEmpty ? null : () async {
+                onPressed: student == null || isEditing || records.isEmpty ? null : () async {
                   String msg = "Deleting records from database";
                   final notification = SnackBar(content: Text(msg));
                   ScaffoldMessenger.of(context).showSnackBar(notification);
-                  await _db.deleteRecords(uid: user.uid);
+                  await _db.deleteRecords(uid: student.uid);
                   setState(() {
                     records = [];
                   });
@@ -167,12 +167,12 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                 mainAxisAlignment: .center,
                 children: [
                   ElevatedButton(
-                    onPressed: user == null ? null : () async {
+                    onPressed: student == null ? null : () async {
                       String msg = "Updating records in database";
                       final notification = SnackBar(content: Text(msg));
                       ScaffoldMessenger.of(context).showSnackBar(notification);
-                      await _db.updateRecord(uid: user.uid, msgId: editId, newMsg: _editController.text);
-                      final newRecords = await _db.retrieveRecords(uid: user.uid);
+                      await _db.updateRecord(uid: student.uid, msgId: editId, newMsg: _editController.text);
+                      final newRecords = await _db.retrieveRecords(uid: student.uid);
                       setState(() {
                         records = newRecords;
                       });
@@ -180,12 +180,12 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                     child: Text("Update")
                   ),
                   ElevatedButton(
-                    onPressed: user == null ? null : () async {
+                    onPressed: student == null ? null : () async {
                       String msg = "Deleting record";
                       final notification = SnackBar(content: Text(msg));
                       ScaffoldMessenger.of(context).showSnackBar(notification);
-                      await _db.deleteRecord(uid: user.uid, msgId: editId);
-                      final newRecords = await _db.retrieveRecords(uid: user.uid);
+                      await _db.deleteRecord(uid: student.uid, msgId: editId);
+                      final newRecords = await _db.retrieveRecords(uid: student.uid);
                       setState(() {
                         records = newRecords;
                         isEditing = false;
@@ -207,7 +207,7 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
               Expanded(
                 child: Builder(
                   builder: (context) {
-                    if (user == null) {
+                    if (student == null) {
                       return Text("");
                     // } else if (RecordProvider.isLoading) {
                     //   return CircularProgressIndicator();
@@ -220,14 +220,14 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                           final record = records[index];
                           if (!isEditing) {
                             return Card(child:
-                              Text('UID ${user.uid}\nMessage: ${record.message}')
+                              Text('UID ${student.uid}\nMessage: ${record.message}')
                             );
                           } else {
                             return Row(children: [
                               Expanded(child:
                               Card(child:
                                 Text(
-                                  'UID ${user.uid}\nMessage: ${record.message}',
+                                  'UID ${student.uid}\nMessage: ${record.message}',
                                   )
                               ),
                               ),

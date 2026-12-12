@@ -1,6 +1,6 @@
 import 'package:ap_resources_app/data/models/user_settings.dart';
 import 'package:ap_resources_app/providers/settings_provider.dart';
-import 'package:ap_resources_app/providers/user_provider.dart';
+import 'package:ap_resources_app/providers/student_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -34,7 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    final user = context.read<UserProvider>().user;
+    final user = context.read<StudentProvider>().student;
     _firstNameController.text = user?.firstName ?? '';
     _lastNameController.text = user?.lastName ?? '';
     _emailController.text = user?.email ?? '';
@@ -71,7 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<UserProvider>().user;
+    final user = context.watch<StudentProvider>().student;
     final settings = context.watch<SettingsProvider>().settings;
     final textTheme = Theme.of(context).textTheme;
 
