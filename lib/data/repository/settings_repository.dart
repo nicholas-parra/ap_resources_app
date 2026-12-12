@@ -1,6 +1,8 @@
 import '../service/settings_helper.dart';
 import '../models/user_settings.dart';
 
+// TODO: Replace settingsService with firestoreService (dependency injection),
+//  remove settings_helper.dart
 class SettingsRepository {
   SettingsRepository(this._settingsService);
 

@@ -13,12 +13,14 @@ class StudentProvider extends ChangeNotifier {
       (Student? student) {
         _student = student;
         _isInitializing = false;
+        _isWorking = false;
         _errorMessage = null;
         notifyListeners();
       },
       onError: (Object error) {
         _student = null;
         _isInitializing = false;
+        _isWorking = false;
         _errorMessage = error.toString();
         notifyListeners();
       },
