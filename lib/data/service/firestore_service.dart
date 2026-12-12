@@ -6,6 +6,9 @@ class FirestoreService {
 
   final FirebaseFirestore _db;
 
+  String _documentPath(String collectionPath, String id) =>
+    '$collectionPath/$id';
+
   // CREATE (auto-generated ID)
   Future<String> addDocument({
     required String collectionPath,
@@ -17,10 +20,12 @@ class FirestoreService {
 
   // CREATE / REPLACE (specified ID)
   Future<void> setDocument({
-    required String documentPath,
+    required String collectionPath,
+    required String id,
     required Map<String, dynamic> data,
     bool merge = false,
   }) async {
+    final documentPath = _documentPath(collectionPath, id);
     await _db.doc(documentPath).set(
       data,
       SetOptions(merge: merge),
@@ -29,8 +34,10 @@ class FirestoreService {
 
   // READ (single document)
   Future<DocumentSnapshot<Map<String, dynamic>>> getDocument({
-    required String documentPath,
+    required String collectionPath,
+    required String id
   }) {
+    final documentPath = _documentPath(collectionPath, id);
     return _db.doc(documentPath).get();
   }
 
@@ -70,14 +77,20 @@ class FirestoreService {
 
   // UPDATE
   Future<void> updateDocument({
-    required String documentPath,
+    required String collectionPath,
+    required String id,
     required Map<String, dynamic> data,
   }) {
+    final documentPath = _documentPath(collectionPath, id);
     return _db.doc(documentPath).update(data);
   }
 
   // DELETE (single)
-  Future<void> deleteDocument({ required String documentPath }) {
+  Future<void> deleteDocument({ 
+    required String collectionPath, 
+    required String id 
+  }) {
+    final documentPath = _documentPath(collectionPath, id);
     return _db.doc(documentPath).delete();
   }
 
@@ -92,8 +105,10 @@ class FirestoreService {
 
   // LISTEN (real-time updates)
   Stream<DocumentSnapshot<Map<String, dynamic>>> watchDocument({
-    required String documentPath,
+    required String collectionPath,
+    required String id
   }) {
+    final documentPath = _documentPath(collectionPath, id);
     return _db.doc(documentPath).snapshots();
   }
 
