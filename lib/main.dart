@@ -1,4 +1,5 @@
 import 'package:ap_resources_app/providers/student_provider.dart';
+import 'package:ap_resources_app/providers/settings_provider.dart';
 import 'package:ap_resources_app/view/home_screen.dart';
 import 'package:ap_resources_app/view/sign_in_screen.dart';
 import 'package:flutter/material.dart';
@@ -14,13 +15,36 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   setupLocator();
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => getIt<StudentProvider>(),
-      child: 
-      MaterialApp(
-        title: 'Flutter Demo',
-        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-        home: AuthGate(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => getIt<StudentProvider>()),
+        ChangeNotifierProvider(create: (_) => getIt<SettingsProvider>()),
+      ],
+      // Rebuilds the app when the user saves new appearance settings
+      child: Consumer<SettingsProvider>(
+        builder: (context, settings, child) => MaterialApp(
+          title: 'Flutter Demo',
+          theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+          darkTheme: ThemeData(
+            colorScheme: .fromSeed(
+              seedColor: Colors.deepPurple,
+              brightness: .dark,
+            ),
+          ),
+          themeMode: settings.themeMode,
+          // Apply the chosen text size on top of the phone's own text size
+          builder: (context, child) {
+            final mediaQuery = MediaQuery.of(context);
+            final systemScale = mediaQuery.textScaler.scale(1);
+            return MediaQuery(
+              data: mediaQuery.copyWith(
+                textScaler: TextScaler.linear(systemScale * settings.textScale),
+              ),
+              child: child!,
+            );
+          },
+          home: AuthGate(),
+        ),
       ),
     ),
   );
