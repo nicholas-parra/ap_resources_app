@@ -88,19 +88,57 @@ class FirestoreService {
   // DELETE (single)
   Future<void> deleteDocument({ 
     required String collectionPath, 
-    required String id 
-  }) {
+    required String id,
+    bool recursive = false
+  }) async {
     final documentPath = _documentPath(collectionPath, id);
-    return _db.doc(documentPath).delete();
+    final ref = _db.doc(documentPath);
+    if (recursive) {
+      await _deleteRecursively(ref);
+    } else {
+      await ref.delete();
+    }
   }
 
   // DELETE (multiple)
-  Future<void> deleteDocuments({ required String collectionPath }) async {
+  Future<void> deleteDocuments({ 
+    required String collectionPath,
+    bool recursive = false
+  }) async {
     final snapshot = await _db.collection(collectionPath).get();
 
     for (final doc in snapshot.docs) {
-      await doc.reference.delete();
+      final ref = doc.reference;
+      if (recursive) {
+        await _deleteRecursively(ref);
+      } else {
+        await ref.delete();
+      }
     }
+  }
+
+  static const Map<String, List<String>> _subcollections = {
+    'demoRecords': ['records'],
+    // 'courses': ['units']
+  };
+
+  Future<void> _deleteRecursively(
+    DocumentReference<Map<String, dynamic>> ref,
+  ) async {
+    final collectionName = ref.parent.id;
+
+    final subcollections =
+        _subcollections[collectionName] ?? [];
+
+    for (final name in subcollections) {
+      final snapshot = await ref.collection(name).get();
+
+      for (final doc in snapshot.docs) {
+        await _deleteRecursively(doc.reference);
+      }
+    }
+
+    await ref.delete();
   }
 
   // LISTEN (real-time updates)

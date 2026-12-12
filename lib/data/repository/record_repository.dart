@@ -49,7 +49,12 @@ class RecordRepository {
   }
 
   Future<void> deleteRecords({required String uid}) async {
-    await _dbService.deleteDocuments(collectionPath: _collectionPath(uid));
+    // await _dbService.deleteDocuments(collectionPath: _collectionPath(uid));
+    await _dbService.deleteDocument(
+      collectionPath: 'demoRecords',
+      id: uid,
+      recursive: true,
+    );
   }
 
   Future<void> deleteRecord({
