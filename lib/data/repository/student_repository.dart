@@ -98,4 +98,14 @@ class StudentRepository {
       data: student.toMap()
     );
   }
+
+  Future<void> deleteStudent({
+    required String uid,
+  }) async {
+    await _firestoreService.deleteDocument(
+      collectionPath: 'students',
+      id: uid,
+      recursive: true
+    );
+  }
 }

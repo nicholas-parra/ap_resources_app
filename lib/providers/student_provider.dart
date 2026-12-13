@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:ap_resources_app/data/models/course.dart';
 import 'package:ap_resources_app/data/models/student.dart';
+import 'package:ap_resources_app/data/repository/account_repository.dart';
 import 'package:ap_resources_app/data/repository/auth_repository.dart';
 import 'package:ap_resources_app/data/repository/student_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
 
 class StudentProvider extends ChangeNotifier {
-  StudentProvider(this._authRepo, this._studentRepo) {
+  StudentProvider(this._authRepo, this._accountRepo, this._studentRepo) {
     _subscription = _studentRepo.studentChanges.listen(
       (Student? student) {
         _student = student;
@@ -28,6 +29,7 @@ class StudentProvider extends ChangeNotifier {
   }
 
   final AuthRepository _authRepo;
+  final AccountRepository _accountRepo;
   final StudentRepository _studentRepo;
 
   late final StreamSubscription<Student?> _subscription; 
@@ -100,7 +102,7 @@ class StudentProvider extends ChangeNotifier {
 
   Future<bool> deleteUser({required String password}) async {
     return _execute(() async {
-      await _authRepo.deleteUser(password: password);
+      await _accountRepo.deleteAccount(password: password);
     });
   }
 

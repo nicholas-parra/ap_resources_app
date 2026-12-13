@@ -94,7 +94,7 @@ class _RecordsDemoScreenState extends State<RecordsDemoScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(notification);
                         Navigator.of(context).popUntil((route) => route.isFirst);
                       } else {
-                        String msg = "Deletion Failure";
+                        String msg = "Deletion Failure: ${studentProvider.errorMessage}";
                         final notification = SnackBar(content: Text(msg));
                         ScaffoldMessenger.of(context).showSnackBar(notification);
                       }
