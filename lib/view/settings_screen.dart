@@ -60,6 +60,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  // TODO: For theme, replace with _saveTheme, then call settingsProvider.updateTheme(theme).
+  //  Likewise, for text size, replace with _saveTextSize, then call settingsProvider.updateTextSize(textSize).
+  
+  // TODO (After doing the above): Refactor error display.
+  //  Can refactor by extracting mounted check and snackbar creation to _showError(String errorMessage)
+  //  EX: if (!mounted || result) return; _showError(settingsProvider.errorMessage);
   Future<void> _saveAppearance(UserSettings newSettings) async {
     final settingsProvider = context.read<SettingsProvider>();
     final result = await settingsProvider.saveSettings(newSettings);

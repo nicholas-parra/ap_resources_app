@@ -6,7 +6,7 @@ import 'package:ap_resources_app/data/repository/settings_repository.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter/material.dart';
 
-
+// TODO: Use named parameters
 class SettingsProvider extends ChangeNotifier {
   SettingsProvider(this._settingsRepo, this._authRepo) {
     _subscription = _authRepo.uidChanges.listen(
@@ -39,6 +39,8 @@ class SettingsProvider extends ChangeNotifier {
   double get textScale => _settings.textSize.scale;
 
   bool _isWorking = false;
+  // TODO: Add _isInitializing --> isLoading = _isInitializing || _isWorking
+  // Can set _isInitializing to false in _execute finally block
   bool get isLoading => _isWorking;
 
   String? _errorMessage;
@@ -48,6 +50,11 @@ class SettingsProvider extends ChangeNotifier {
     // userChanges also fires on profile updates, so skip if it's the same user
     if (uid == _uid) return;
     _uid = uid;
+
+    // TODO: reset all variables to defaults
+    // if uid is null, isInitializing should be false
+    // if uid exists, isInitializing should be true
+    // _isInitializing = uid != null;
 
     if (uid == null) {
       // Signed out: go back to the defaults
@@ -85,7 +92,13 @@ class SettingsProvider extends ChangeNotifier {
     return result;
   }
 
+  // TODO: Add updateTheme(AppTheme theme), updateTextSize(TextSize textSize), resetSettings().
+  //  Each method creates UserSettings object using _settings.copyWith, then passes to saveSettings.
+  //  With this, we avoid having a "do everything" method and UI code can be more readable/maintainable.
+  //  UI code shouldn't ever really create/handle model classes directly.
+
   Future<bool> _execute(Future<void> Function() operation) async {
+    // TODO: Add guard that checks _isWorking to prevent simultaneous operations
     _isWorking = true;
     _errorMessage = null;
     notifyListeners();
