@@ -1,3 +1,4 @@
+import 'package:ap_resources_app/data/repository/account_repository.dart';
 import 'package:ap_resources_app/data/repository/student_repository.dart';
 import 'package:ap_resources_app/data/service/auth_service.dart';
 import 'package:ap_resources_app/data/service/settings_helper.dart';
@@ -14,14 +15,28 @@ import 'package:get_it/get_it.dart';
 
 final getIt = GetIt.instance;
 void setupLocator() { 
+  // Services
   getIt.registerLazySingleton(() => FirestoreService(FirebaseFirestore.instance));
+  final firestoreService = getIt<FirestoreService>(); 
   getIt.registerLazySingleton(() => AuthService(FirebaseAuth.instance));
-
-  getIt.registerLazySingleton(() => RecordRepository(getIt<FirestoreService>()));
-  getIt.registerLazySingleton(() => AuthRepository(getIt<AuthService>(), getIt<RecordRepository>()));
-  getIt.registerLazySingleton(() => StudentRepository(getIt<AuthRepository>(), getIt<FirestoreService>()));
-  getIt.registerFactory(() => StudentProvider(getIt<AuthRepository>(), getIt<StudentRepository>()));
+  final authService = getIt<AuthService>();
   getIt.registerLazySingleton(() => SettingsHelper());
-  getIt.registerLazySingleton(() => SettingsRepository(getIt<SettingsHelper>()));
-  getIt.registerFactory(() => SettingsProvider(getIt<SettingsRepository>(), getIt<AuthRepository>()));
+  final settingsService = getIt<SettingsHelper>();
+
+  // Repositories
+  getIt.registerLazySingleton(() => RecordRepository(firestoreService));
+  final recordRepo = getIt<RecordRepository>();
+  getIt.registerLazySingleton(() => AuthRepository(authService));
+  final authRepo = getIt<AuthRepository>();
+  getIt.registerLazySingleton(() => StudentRepository(authRepo, firestoreService));
+  final studentRepo = getIt<StudentRepository>();
+  getIt.registerLazySingleton(() => SettingsRepository(settingsService));
+  final settingsRepo = getIt<SettingsRepository>();
+  
+  getIt.registerLazySingleton(() => AccountRepository(authRepo, studentRepo, recordRepo, settingsRepo));
+  final accountRepo = getIt<AccountRepository>(); 
+
+  // Providers
+  getIt.registerFactory(() => StudentProvider(authRepo, accountRepo, studentRepo));
+  getIt.registerFactory(() => SettingsProvider(settingsRepo, authRepo));
 } 

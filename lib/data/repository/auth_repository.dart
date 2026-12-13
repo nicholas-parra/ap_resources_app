@@ -1,12 +1,10 @@
-import 'package:ap_resources_app/data/repository/record_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import '../service/auth_service.dart';
 
 class AuthRepository {
-  AuthRepository(this._authService, this._dbRepo);
+  AuthRepository(this._authService);
   
   final AuthService _authService;
-  final RecordRepository _dbRepo;
 
   Stream<String?> get uidChanges =>
     _authService.instance.authStateChanges()
@@ -55,11 +53,23 @@ class AuthRepository {
     );
   }
 
-  Future<void> deleteUser({required String password}) async {
-    await reauthenticateUser(password: password);
-    // TODO: Coordinate account deletion in StudentRepository, 
-    //  as AuthRepository should be independent of app-specific data 
-    await _dbRepo.deleteRecords(uid: _authService.getUser()!.uid);
+  // Future<void> deleteUser({required String password}) async {
+  //   await reauthenticateUser(password: password);
+  //   // TODO: Coordinate account deletion in StudentRepository, 
+  //   //  as AuthRepository should be independent of app-specific data 
+  //   await _dbRepo.deleteRecords(uid: _authService.getUser()!.uid);
+  //   await _authService.deleteCurrentUser();
+  // }
+
+  Future<void> deleteCurrentAccount({
+    required String uid,
+  }) async {
+    if (currentUid != uid) {
+      throw StateError(
+        'The authenticated account has changed.',
+      );
+    }
+
     await _authService.deleteCurrentUser();
   }
 }
